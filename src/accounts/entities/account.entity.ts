@@ -1,5 +1,6 @@
-import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, ManyToOne, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { User } from '../../users/entities/user.entity';
+import { Transaction } from '../../transactions/entities/transaction.entity';
 
 @Entity()
 export class Account {
@@ -17,4 +18,10 @@ export class Account {
 
   @ManyToOne(() => User, (user) => user.accounts, { onDelete: 'CASCADE' })
   user: User;
+
+  @OneToMany(() => Transaction, (transaction) => transaction.sourceAccount)
+  outgoingTransactions: Transaction[];
+
+  @OneToMany(() => Transaction, (transaction) => transaction.destinationAccount)
+  incomingTransactions: Transaction[];
 }
