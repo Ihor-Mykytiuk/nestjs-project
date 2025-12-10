@@ -4,8 +4,10 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
+  OneToMany,
 } from 'typeorm';
 import { Exclude } from 'class-transformer';
+import { Account } from '../../accounts/entities/account.entity';
 
 @Entity()
 export class User {
@@ -24,4 +26,7 @@ export class User {
 
   @UpdateDateColumn()
   updatedAt: Date;
+
+  @OneToMany(() => Account, (account) => account.user)
+  accounts: Account[];
 }

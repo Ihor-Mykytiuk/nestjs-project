@@ -6,6 +6,6 @@ export const AppDataSource = new DataSource({
   synchronize: false,
   logging: true,
   entities: [__dirname + '/**/*.entity{.ts,.js}'],
-  migrations: [__dirname + '/migrations/*{.ts,.js}'],
+  migrations: ['src/migrations/*{.ts,.js}'],
   migrationsTableName: 'migrations',
 });
