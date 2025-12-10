@@ -23,7 +23,7 @@ export class Transaction {
   amount: number;
 
   @Column({ type: 'text', nullable: true })
-  description: string;
+  description?: string;
 
   @Column({ type: 'text' })
   type: TransactionType;
