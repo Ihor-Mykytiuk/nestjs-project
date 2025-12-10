@@ -25,7 +25,7 @@ export class UsersController {
   @Get('me')
   async getProfile(@Request() req) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument,@typescript-eslint/no-unsafe-member-access
-    return await this.usersService.findOne(req.user.email);
+    return await this.usersService.findByEmail(req.user.email);
   }
 
   @Post()

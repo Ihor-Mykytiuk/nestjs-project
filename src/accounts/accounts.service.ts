@@ -1,28 +1,23 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateAccountDto } from './dto/create-account.dto';
 import { UpdateAccountDto } from './dto/update-account.dto';
-import { User } from '../users/entities/user.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Account } from './entities/account.entity';
 import { Repository } from 'typeorm';
+import { UsersService } from '../users/users.service';
 
 @Injectable()
 export class AccountsService {
   constructor(
     @InjectRepository(Account)
     private accountRepository: Repository<Account>,
-    @InjectRepository(User)
-    private userRepository: Repository<User>,
+    private userService: UsersService,
   ) {}
   async create(
     createAccountDto: CreateAccountDto,
     userId: number,
   ): Promise<Account> {
-    const user = await this.userRepository.findOne({ where: { id: userId } });
-
-    if (!user) {
-      throw new NotFoundException(`User with ID ${userId} not found`);
-    }
+    const user = await this.userService.findOne(userId);
 
     const newAccount = this.accountRepository.create({
       ...createAccountDto,
@@ -32,19 +27,38 @@ export class AccountsService {
     return this.accountRepository.save(newAccount);
   }
 
-  findAll() {
-    return `This action returns all accounts`;
+  async findAll(userId: number): Promise<Account[]> {
+    return this.accountRepository.find({
+      where: {
+        user: { id: userId },
+      },
+    });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} account`;
+  async findOne(id: number, userId: number): Promise<Account> {
+    const account = await this.accountRepository.findOne({
+      where: {
+        id: id,
+        user: { id: userId },
+      },
+    });
+
+    if (!account) {
+      throw new NotFoundException(`Account with ID ${id} not found.`);
+    }
+
+    return account;
   }
 
-  update(id: number, updateAccountDto: UpdateAccountDto) {
-    return `This action updates a #${id} account`;
+  async update(id: number, updateAccountDto: UpdateAccountDto, userId: number) {
+    const account = await this.findOne(id, userId);
+    this.accountRepository.merge(account, updateAccountDto);
+    return this.accountRepository.save(account);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} account`;
+  async remove(id: number, userId: number) {
+    const account = await this.findOne(id, userId);
+    await this.accountRepository.remove(account);
+    return { message: `Account with ID ${id} successfully removed.` };
   }
 }
