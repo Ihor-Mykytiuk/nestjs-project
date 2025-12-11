@@ -110,6 +110,7 @@ export class TransactionsService {
       relations: {
         sourceAccount: true,
         destinationAccount: true,
+        category: true,
       },
       order: { createdAt: 'DESC' },
       take: limit,
@@ -134,6 +135,7 @@ export class TransactionsService {
       relations: {
         sourceAccount: true,
         destinationAccount: true,
+        category: true
       },
     });
 
