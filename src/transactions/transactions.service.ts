@@ -8,8 +8,9 @@ import { UpdateTransactionDto } from './dto/update-transaction.dto';
 import { User } from '../users/entities/user.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
-import { Transaction, TransactionType } from './entities/transaction.entity';
+import { Transaction } from './entities/transaction.entity';
 import { Account } from '../accounts/entities/account.entity';
+import { TransactionType } from './types/transaction-type.enum';
 
 @Injectable()
 export class TransactionsService {
@@ -128,7 +129,7 @@ export class TransactionsService {
     const transaction = await this.transactionRepository.findOne({
       where: {
         id,
-        user: { id: userId }
+        user: { id: userId },
       },
       relations: {
         sourceAccount: true,

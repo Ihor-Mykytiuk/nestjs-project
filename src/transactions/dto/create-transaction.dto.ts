@@ -5,7 +5,8 @@ import {
   IsPositive,
   IsString,
 } from 'class-validator';
-import { TransactionType } from '../entities/transaction.entity';
+
+import { TransactionType } from '../types/transaction-type.enum';
 
 export class CreateTransactionDto {
   @IsString()

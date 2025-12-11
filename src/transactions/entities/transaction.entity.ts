@@ -7,12 +7,8 @@ import {
 } from 'typeorm';
 import { Account } from '../../accounts/entities/account.entity';
 import { User } from '../../users/entities/user.entity';
-
-export enum TransactionType {
-  INCOME = 'INCOME',
-  EXPENSE = 'EXPENSE',
-  TRANSFER = 'TRANSFER',
-}
+import { Category } from '../../categories/entities/category.entity';
+import { TransactionType } from '../types/transaction-type.enum';
 
 @Entity()
 export class Transaction {
@@ -35,6 +31,12 @@ export class Transaction {
     nullable: true,
   })
   destinationAccount: Account | null;
+
+  @ManyToOne(() => Category, (category) => category.transactions, {
+    nullable: true,
+    onDelete: 'SET NULL',
+  })
+  category: Category;
 
   @ManyToOne(() => User, (user) => user.transactions)
   user: User;

@@ -9,6 +9,7 @@ import {
 import { Exclude } from 'class-transformer';
 import { Account } from '../../accounts/entities/account.entity';
 import { Transaction } from '../../transactions/entities/transaction.entity';
+import { Category } from '../../categories/entities/category.entity';
 
 @Entity()
 export class User {
@@ -33,4 +34,7 @@ export class User {
 
   @OneToMany(() => Transaction, (transaction) => transaction.user)
   transactions: Transaction[];
+
+  @OneToMany(() => Category, (category) => category.user)
+  categories: Category[];
 }
