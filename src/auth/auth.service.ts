@@ -3,16 +3,20 @@ import { UsersService } from '../users/users.service';
 import * as bcrypt from 'bcrypt';
 import { CreateUserDto } from '../users/dto/create-user.dto';
 import { JwtService } from '@nestjs/jwt';
+import { CategoriesService } from '../categories/categories.service';
 
 @Injectable()
 export class AuthService {
   constructor(
-    private usersService: UsersService,
-    private jwtService: JwtService,
+    private readonly usersService: UsersService,
+    private readonly jwtService: JwtService,
+    private readonly categoriesService: CategoriesService,
   ) {}
 
-  async register(userData: CreateUserDto) {
-    return this.usersService.create(userData);
+  async register(createUserDto: CreateUserDto) {
+    const user = await this.usersService.create(createUserDto);
+    await this.categoriesService.createDefaultCategories(user.id);
+    return user;
   }
 
   async validateUser(email: string, pass: string): Promise<any> {
@@ -26,8 +30,7 @@ export class AuthService {
   }
 
   async login(user: any) {
-    console.log(user.id);
-    const payload = { sub: user.id, email: user.email};
+    const payload = { sub: user.id, email: user.email };
     return {
       access_token: this.jwtService.sign(payload),
     };

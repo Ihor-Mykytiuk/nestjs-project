@@ -8,13 +8,30 @@ import { UpdateCategoryDto } from './dto/update-category.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Category } from './entities/category.entity';
 import { Repository } from 'typeorm';
+import { CategoryPreset } from './entities/category-preset.entity';
 
 @Injectable()
 export class CategoriesService {
   constructor(
     @InjectRepository(Category)
     private readonly categoryRepository: Repository<Category>,
+    @InjectRepository(CategoryPreset)
+    private readonly presetRepository: Repository<CategoryPreset>,
   ) {}
+
+  async createDefaultCategories(userId: number) {
+    const presets = await this.presetRepository.find();
+
+    if (presets.length === 0) return;
+
+    const newCategories = presets.map((preset) => ({
+      title: preset.title,
+      transactionType: preset.transactionType,
+      user: { id: userId },
+    }));
+
+    await this.categoryRepository.save(newCategories);
+  }
 
   async create(createCategoryDto: CreateCategoryDto, userId: number) {
     const { title, transactionType } = createCategoryDto;
