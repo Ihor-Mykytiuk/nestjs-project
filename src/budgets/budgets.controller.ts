@@ -1,20 +1,41 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  UseGuards,
+  Req,
+  Query,
+} from '@nestjs/common';
 import { BudgetsService } from './budgets.service';
 import { CreateBudgetDto } from './dto/create-budget.dto';
 import { UpdateBudgetDto } from './dto/update-budget.dto';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
+@UseGuards(JwtAuthGuard)
 @Controller('budgets')
 export class BudgetsController {
   constructor(private readonly budgetsService: BudgetsService) {}
 
   @Post()
-  create(@Body() createBudgetDto: CreateBudgetDto) {
-    return this.budgetsService.create(createBudgetDto);
+  create(@Body() createBudgetDto: CreateBudgetDto, @Req() req) {
+    return this.budgetsService.create(createBudgetDto, +req.user.userId);
   }
 
   @Get()
-  findAll() {
-    return this.budgetsService.findAll();
+  findAll(
+    @Req() req,
+    @Query('year') year?: string,
+    @Query('month') month?: string,
+  ) {
+    return this.budgetsService.findAll(
+      +req.user.userId,
+      year ? +year : undefined,
+      month ? +month : undefined,
+    );
   }
 
   @Get(':id')
