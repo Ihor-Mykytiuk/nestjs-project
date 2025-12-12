@@ -37,7 +37,7 @@ export class TransactionsService {
     if (
       sourceId != null &&
       destinationId != null &&
-      Number(sourceId) === Number(destinationId)
+      sourceId === destinationId
     ) {
       throw new BadRequestException('Cannot transfer to the same account');
     }
@@ -50,18 +50,18 @@ export class TransactionsService {
     sourceAccount: Account,
     destinationAccount?: Account | null,
   ) {
-    const amt = Number(amount);
+    const amt = amount;
     switch (type) {
       case TransactionType.EXPENSE: {
-        if (Number(sourceAccount.balance) < amt) {
+        if (sourceAccount.balance < amt) {
           throw new BadRequestException('Insufficient funds');
         }
-        sourceAccount.balance = Number(sourceAccount.balance) - amt;
+        sourceAccount.balance = sourceAccount.balance - amt;
         await manager.save(sourceAccount);
         break;
       }
       case TransactionType.INCOME: {
-        sourceAccount.balance = Number(sourceAccount.balance) + amt;
+        sourceAccount.balance = sourceAccount.balance + amt;
         await manager.save(sourceAccount);
         break;
       }
@@ -71,11 +71,11 @@ export class TransactionsService {
             'Destination account is required for transfer',
           );
         }
-        if (Number(sourceAccount.balance) < amt) {
+        if (sourceAccount.balance < amt) {
           throw new BadRequestException('Insufficient funds for transfer');
         }
-        sourceAccount.balance = Number(sourceAccount.balance) - amt;
-        destinationAccount.balance = Number(destinationAccount.balance) + amt;
+        sourceAccount.balance = sourceAccount.balance - amt;
+        destinationAccount.balance = destinationAccount.balance + amt;
         await manager.save([sourceAccount, destinationAccount]);
         break;
       }
@@ -89,15 +89,15 @@ export class TransactionsService {
     sourceAccount: Account,
     destinationAccount?: Account | null,
   ) {
-    const amt = Number(amount);
+    const amt = amount;
     switch (type) {
       case TransactionType.EXPENSE: {
-        sourceAccount.balance = Number(sourceAccount.balance) + amt;
+        sourceAccount.balance = sourceAccount.balance + amt;
         await manager.save(sourceAccount);
         break;
       }
       case TransactionType.INCOME: {
-        sourceAccount.balance = Number(sourceAccount.balance) - amt;
+        sourceAccount.balance = sourceAccount.balance - amt;
         await manager.save(sourceAccount);
         break;
       }
@@ -107,8 +107,8 @@ export class TransactionsService {
             'Corrupted data: Transfer without destination account',
           );
         }
-        sourceAccount.balance = Number(sourceAccount.balance) + amt;
-        destinationAccount.balance = Number(destinationAccount.balance) - amt;
+        sourceAccount.balance = sourceAccount.balance + amt;
+        destinationAccount.balance = destinationAccount.balance - amt;
         await manager.save([sourceAccount, destinationAccount]);
         break;
       }

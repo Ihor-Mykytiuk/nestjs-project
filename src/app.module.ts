@@ -10,7 +10,6 @@ import { AccountsModule } from './accounts/accounts.module';
 import { TransactionsModule } from './transactions/transactions.module';
 import { CategoriesModule } from './categories/categories.module';
 
-
 @Module({
   imports: [
     ConfigModule.forRoot({

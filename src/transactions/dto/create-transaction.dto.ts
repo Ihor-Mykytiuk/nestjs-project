@@ -7,6 +7,7 @@ import {
 } from 'class-validator';
 
 import { TransactionType } from '../types/transaction-type.enum';
+import { Transform } from 'class-transformer';
 
 export class CreateTransactionDto {
   @IsString()
@@ -15,6 +16,7 @@ export class CreateTransactionDto {
 
   @IsNumber()
   @IsPositive({ message: 'Amount must be positive' })
+  @Transform(({ value }) => Math.round(value * 100), { toClassOnly: true })
   amount: number;
 
   @IsEnum(TransactionType)

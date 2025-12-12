@@ -9,13 +9,15 @@ import { Account } from '../../accounts/entities/account.entity';
 import { User } from '../../users/entities/user.entity';
 import { Category } from '../../categories/entities/category.entity';
 import { TransactionType } from '../types/transaction-type.enum';
+import { Transform } from 'class-transformer';
 
 @Entity()
 export class Transaction {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ type: 'decimal', precision: 10, scale: 2 })
+  @Column({ type: 'int' })
+  @Transform(({ value }) => value / 100)
   amount: number;
 
   @Column({ type: 'text', nullable: true })

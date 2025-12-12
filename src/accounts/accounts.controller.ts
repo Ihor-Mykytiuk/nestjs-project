@@ -21,7 +21,6 @@ export class AccountsController {
 
   @Post()
   create(@Body() createAccountDto: CreateAccountDto, @Req() req: any) {
-    console.log(req.user);
     const userId = req.user.userId;
     return this.accountsService.create(createAccountDto, userId);
   }

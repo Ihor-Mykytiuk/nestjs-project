@@ -1,4 +1,5 @@
 import { IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
+import { Transform } from 'class-transformer';
 
 export class CreateAccountDto {
   @IsString()
@@ -11,5 +12,11 @@ export class CreateAccountDto {
 
   @IsNumber()
   @IsOptional()
+  @Transform(
+    ({ value }) => {
+      return Math.round(value * 100);
+    },
+    { toClassOnly: true },
+  )
   balance?: number;
 }
