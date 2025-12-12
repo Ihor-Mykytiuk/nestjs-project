@@ -10,8 +10,8 @@ import { UsersService } from '../users/users.service';
 export class AccountsService {
   constructor(
     @InjectRepository(Account)
-    private accountRepository: Repository<Account>,
-    private userService: UsersService,
+    private readonly accountRepository: Repository<Account>,
+    private readonly userService: UsersService,
   ) {}
   async create(
     createAccountDto: CreateAccountDto,

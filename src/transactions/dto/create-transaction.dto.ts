@@ -28,4 +28,8 @@ export class CreateTransactionDto {
   @IsOptional()
   @IsNumber()
   destinationAccountId?: number;
+
+  @IsOptional()
+  @IsNumber()
+  categoryId?: number;
 }

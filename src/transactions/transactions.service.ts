@@ -10,6 +10,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, Repository } from 'typeorm';
 import { Transaction } from './entities/transaction.entity';
 import { Account } from '../accounts/entities/account.entity';
+import { Category } from '../categories/entities/category.entity';
 import { TransactionType } from './types/transaction-type.enum';
 
 @Injectable()
@@ -31,6 +32,18 @@ export class TransactionsService {
     });
     if (!acc) throw new NotFoundException(notFoundMessage);
     return acc;
+  }
+
+  private async getCategoryOrThrow(
+    manager: EntityManager,
+    categoryId: number,
+    userId: number,
+  ): Promise<Category> {
+    const category = await manager.findOne(Category, {
+      where: { id: categoryId, user: { id: userId } },
+    });
+    if (!category) throw new NotFoundException('Category not found');
+    return category;
   }
 
   private ensureDifferentAccounts(sourceId?: number, destinationId?: number) {
@@ -56,12 +69,12 @@ export class TransactionsService {
         if (sourceAccount.balance < amt) {
           throw new BadRequestException('Insufficient funds');
         }
-        sourceAccount.balance = sourceAccount.balance - amt;
+        sourceAccount.balance -= amt;
         await manager.save(sourceAccount);
         break;
       }
       case TransactionType.INCOME: {
-        sourceAccount.balance = sourceAccount.balance + amt;
+        sourceAccount.balance += amt;
         await manager.save(sourceAccount);
         break;
       }
@@ -74,8 +87,8 @@ export class TransactionsService {
         if (sourceAccount.balance < amt) {
           throw new BadRequestException('Insufficient funds for transfer');
         }
-        sourceAccount.balance = sourceAccount.balance - amt;
-        destinationAccount.balance = destinationAccount.balance + amt;
+        sourceAccount.balance -= amt;
+        destinationAccount.balance += amt;
         await manager.save([sourceAccount, destinationAccount]);
         break;
       }
@@ -92,12 +105,12 @@ export class TransactionsService {
     const amt = amount;
     switch (type) {
       case TransactionType.EXPENSE: {
-        sourceAccount.balance = sourceAccount.balance + amt;
+        sourceAccount.balance += amt;
         await manager.save(sourceAccount);
         break;
       }
       case TransactionType.INCOME: {
-        sourceAccount.balance = sourceAccount.balance - amt;
+        sourceAccount.balance -= amt;
         await manager.save(sourceAccount);
         break;
       }
@@ -107,16 +120,23 @@ export class TransactionsService {
             'Corrupted data: Transfer without destination account',
           );
         }
-        sourceAccount.balance = sourceAccount.balance + amt;
-        destinationAccount.balance = destinationAccount.balance - amt;
+        sourceAccount.balance += amt;
+        destinationAccount.balance -= amt;
         await manager.save([sourceAccount, destinationAccount]);
         break;
       }
     }
   }
+
   async create(createTransactionDto: CreateTransactionDto, user: User) {
-    const { amount, type, sourceAccountId, destinationAccountId, description } =
-      createTransactionDto;
+    const {
+      amount,
+      type,
+      sourceAccountId,
+      destinationAccountId,
+      categoryId,
+      description,
+    } = createTransactionDto;
 
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
@@ -136,6 +156,14 @@ export class TransactionsService {
       newTransaction.description = description;
       newTransaction.user = user;
       newTransaction.sourceAccount = sourceAcc;
+
+      if (categoryId) {
+        newTransaction.category = await this.getCategoryOrThrow(
+          queryRunner.manager,
+          categoryId,
+          user.id,
+        );
+      }
 
       let destAcc: Account | undefined;
       if (type === TransactionType.TRANSFER) {
@@ -250,6 +278,14 @@ export class TransactionsService {
         updateTransactionDto,
       );
 
+      if (updateTransactionDto.categoryId) {
+        updatedTransaction.category = await this.getCategoryOrThrow(
+          queryRunner.manager,
+          updateTransactionDto.categoryId,
+          userId,
+        );
+      }
+
       if (updateTransactionDto.sourceAccountId) {
         updatedTransaction.sourceAccount = await this.getOwnedAccountOrThrow(
           queryRunner.manager,
@@ -308,19 +344,12 @@ export class TransactionsService {
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();
-
     try {
       const transaction = await queryRunner.manager.findOne(Transaction, {
         where: { id, user: { id: userId } },
-        relations: {
-          sourceAccount: true,
-          destinationAccount: true,
-        },
+        relations: { sourceAccount: true, destinationAccount: true },
       });
-
-      if (!transaction) {
-        throw new NotFoundException('Transaction not found');
-      }
+      if (!transaction) throw new NotFoundException('Transaction not found');
 
       await this.revertBalancesFor(
         queryRunner.manager,
@@ -331,7 +360,6 @@ export class TransactionsService {
       );
 
       await queryRunner.manager.remove(transaction);
-
       await queryRunner.commitTransaction();
 
       return { message: 'Transaction deleted successfully' };
