@@ -51,8 +51,7 @@ export class BudgetsService {
     if (categoryId) {
       query.andWhere('t.category = :categoryId', { categoryId });
     } else {
-      // Якщо це Загальний бюджет (categoryId == null) - ми НЕ ставимо фільтр.
-      // Тобто рахуємо ВСІ витрати юзера за місяць.
+      // If categoryId is null, we want to sum all transactions, regardless of category
     }
 
     const result = await query.getRawOne();
