@@ -13,6 +13,7 @@
 - **TypeORM**
 - **SQLite**
 - **JWT Authentication**
+- **Swagger**
 - REST API
 - TypeORM Migrations
 

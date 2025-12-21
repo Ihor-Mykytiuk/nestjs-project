@@ -1,15 +1,4 @@
-import { IsNumber, IsOptional, IsString } from 'class-validator';
+import { PartialType } from '@nestjs/swagger';
+import { CreateAccountDto } from './create-account.dto';
 
-export class UpdateAccountDto {
-  @IsString()
-  @IsOptional()
-  title?: string;
-
-  @IsString()
-  @IsOptional()
-  currency?: string;
-
-  @IsNumber()
-  @IsOptional()
-  balance?: number;
-}
+export class UpdateAccountDto extends PartialType(CreateAccountDto) {}

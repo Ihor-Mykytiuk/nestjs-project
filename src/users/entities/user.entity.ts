@@ -10,6 +10,7 @@ import { Exclude } from 'class-transformer';
 import { Account } from '../../accounts/entities/account.entity';
 import { Transaction } from '../../transactions/entities/transaction.entity';
 import { Category } from '../../categories/entities/category.entity';
+import { ApiHideProperty } from '@nestjs/swagger';
 
 @Entity()
 export class User {
@@ -19,6 +20,7 @@ export class User {
   @Column({ unique: true })
   email: string;
 
+  @ApiHideProperty()
   @Exclude()
   @Column()
   passwordHash: string;

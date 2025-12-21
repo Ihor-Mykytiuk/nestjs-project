@@ -17,7 +17,7 @@ export class Transaction {
   id: number;
 
   @Column({ type: 'int' })
-  @Transform(({ value }) => value / 100)
+  @Transform(({ value }) => value / 100, { toPlainOnly: true })
   amount: number;
 
   @Column({ type: 'text', nullable: true })
