@@ -19,6 +19,49 @@
 
 ---
 
+## Початок роботи
+
+### Інсталяція
+
+1. Клонування репозиторію:
+   ```bash
+   git clone git@github.com:Ihor-Mykytiuk/nestjs-project.git
+   cd nestjs-project
+   ```
+
+2. Встановлення залежностей:
+   ```bash
+   npm install
+   ```
+
+### Запуск застосунку
+
+```bash
+# Розробка (watch mode)
+npm run start:dev
+
+# Продакшн (компіляція та запуск)
+npm run build
+npm run start:prod
+```
+
+### Міграції
+
+Для роботи з базою даних використовуються міграції TypeORM:
+
+```bash
+# Запуск міграцій
+npm run migration:run
+
+# Відкат останньої міграції
+npm run migration:revert
+
+# Генерація нової міграції (після змін в ентіті)
+npm run migration:generate -- name=MigrationName
+```
+
+---
+
 ## Основний функціонал
 
 ### Користувачі та авторизація
@@ -57,6 +100,53 @@
 - Загальний місячний бюджет, який не привʼязаний до категорій
 - Контроль витрат у межах установлених бюджетів
 
+---
+
 ## ERD
 
 ![ERD](./docs/erd.png)
+
+---
+
+## API Endpoints
+
+Всі ендпоінти мають префікс `/api`.
+
+### Авторизація (`/auth`)
+- `POST /auth/register` — Реєстрація нового користувача.
+- `POST /auth/login` — Вхід у систему (повертає JWT токен).
+
+### Користувачі (`/users`)
+- `GET /users/me` — Отримання профілю поточного користувача
+- `POST /users` — Створення користувача.
+- `GET /users` — Отримання списку всіх користувачів.
+- `PATCH /users/:id` — Оновлення даних користувача.
+- `DELETE /users/:id` — Видалення користувача.
+
+### Рахунки (`/accounts`)
+- `POST /accounts` — Створення нового рахунку.
+- `GET /accounts` — Отримання всіх рахунків користувача.
+- `GET /accounts/:id` — Отримання рахунку за ID.
+- `PATCH /accounts/:id` — Оновлення рахунку.
+- `DELETE /accounts/:id` — Видалення рахунку.
+
+### Категорії (`/categories`)
+- `POST /categories` — Створення нової категорії.
+- `GET /categories` — Отримання всіх категорій користувача.
+- `GET /categories/:id` — Отримання категорії за ID.
+- `PATCH /categories/:id` — Оновлення категорії.
+- `DELETE /categories/:id` — Видалення категорії.
+
+### Транзакції (`/transactions`)
+- `POST /transactions` — Створення нової транзакції.
+- `GET /transactions` — Отримання транзакцій користувача (з пагінацією).
+- `GET /transactions/:id` — Отримання транзакції за ID.
+- `PATCH /transactions/:id` — Оновлення транзакції.
+- `DELETE /transactions/:id` — Видалення транзакції.
+
+### Бюджети (`/budgets`)
+- `POST /budgets` — Створення бюджету.
+- `GET /budgets` — Отримання всіх бюджетів
+- `GET /budgets/:id` — Отримання бюджету за ID.
+- `PATCH /budgets/:id` — Оновлення бюджету.
+- `DELETE /budgets/:id` — Видалення бюджету.
